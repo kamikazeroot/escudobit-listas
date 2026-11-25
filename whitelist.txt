@@ -1,0 +1,184 @@
+# EscudoBit · Lista blanca
+# Formato: una entrada por línea, "clave|nombre que se muestra a la persona".
+# Las líneas que empiezan por # se ignoran. Este archivo se puede actualizar desde el servidor.
+version|1
+
+[official]
+# Dominios oficiales (incluyen sus subdominios) → nombre de la entidad
+correos.es|Correos
+dgt.es|la DGT
+dgt.gob.es|la DGT
+agenciatributaria.gob.es|la Agencia Tributaria
+agenciatributaria.es|la Agencia Tributaria
+seg-social.es|la Seguridad Social
+seg-social.gob.es|la Seguridad Social
+sepe.es|el SEPE
+gob.es|la Administración
+incibe.es|INCIBE
+bbva.es|BBVA
+bbva.com|BBVA
+bancosantander.es|Banco Santander
+santander.com|Banco Santander
+caixabank.es|CaixaBank
+caixabank.com|CaixaBank
+bancsabadell.com|Banco Sabadell
+ing.es|ING
+unicajabanco.es|Unicaja
+bankinter.com|Bankinter
+kutxabank.es|Kutxabank
+abanca.com|ABANCA
+ibercaja.es|Ibercaja
+cajamar.es|Cajamar
+openbank.es|Openbank
+bizum.es|Bizum
+amazon.es|Amazon
+amazon.com|Amazon
+paypal.com|PayPal
+google.com|Google
+google.es|Google
+apple.com|Apple
+microsoft.com|Microsoft
+netflix.com|Netflix
+whatsapp.com|WhatsApp
+movistar.es|Movistar
+vodafone.es|Vodafone
+orange.es|Orange
+iberdrola.es|Iberdrola
+endesa.com|Endesa
+naturgy.es|Naturgy
+seur.com|SEUR
+mrw.es|MRW
+dhl.com|DHL
+dhl.es|DHL
+gls-spain.es|GLS
+renfe.com|Renfe
+facebook.com|Facebook
+instagram.com|Instagram
+youtube.com|YouTube
+tiktok.com|TikTok
+x.com|X (Twitter)
+twitter.com|X (Twitter)
+linkedin.com|LinkedIn
+gmail.com|Gmail
+outlook.com|Outlook
+live.com|Microsoft
+hotmail.com|Hotmail
+icloud.com|iCloud
+ebay.es|eBay
+ebay.com|eBay
+aliexpress.com|AliExpress
+booking.com|Booking
+wallapop.com|Wallapop
+vinted.es|Vinted
+shein.com|SHEIN
+temu.com|Temu
+binance.com|Binance
+spotify.com|Spotify
+disneyplus.com|Disney+
+primevideo.com|Prime Video
+mercadona.es|Mercadona
+elcorteingles.es|El Corte Inglés
+carrefour.es|Carrefour
+lidl.es|Lidl
+ikea.com|IKEA
+decathlon.es|Decathlon
+zara.com|Zara
+
+[brands]
+# Palabras de marca: si aparecen en una dirección que no es oficial, es una suplantación
+correos|Correos
+dgt|la DGT
+tributaria|la Agencia Tributaria
+hacienda|Hacienda
+segsocial|la Seguridad Social
+seg-social|la Seguridad Social
+seguridadsocial|la Seguridad Social
+sepe|el SEPE
+bbva|BBVA
+santander|Banco Santander
+caixa|CaixaBank
+sabadell|Banco Sabadell
+unicaja|Unicaja
+bankinter|Bankinter
+kutxa|Kutxabank
+abanca|ABANCA
+ibercaja|Ibercaja
+cajamar|Cajamar
+openbank|Openbank
+bizum|Bizum
+amazon|Amazon
+paypal|PayPal
+netflix|Netflix
+movistar|Movistar
+vodafone|Vodafone
+iberdrola|Iberdrola
+endesa|Endesa
+naturgy|Naturgy
+seur|SEUR
+dhl|DHL
+renfe|Renfe
+apple|Apple
+microsoft|Microsoft
+whatsapp|WhatsApp
+facebook|Facebook
+instagram|Instagram
+youtube|YouTube
+tiktok|TikTok
+linkedin|LinkedIn
+gmail|Gmail
+outlook|Outlook
+hotmail|Hotmail
+icloud|iCloud
+aliexpress|AliExpress
+wallapop|Wallapop
+binance|Binance
+mercadona|Mercadona
+corteingles|El Corte Inglés
+carrefour|Carrefour
+
+[lookalike]
+# Marcas que se imitan con direcciones casi iguales (facebok, paypa1...) → dirección oficial
+facebook|facebook.com
+instagram|instagram.com
+whatsapp|whatsapp.com
+youtube|youtube.com
+tiktok|tiktok.com
+twitter|twitter.com
+linkedin|linkedin.com
+google|google.com
+gmail|gmail.com
+outlook|outlook.com
+hotmail|hotmail.com
+microsoft|microsoft.com
+icloud|icloud.com
+apple|apple.com
+amazon|amazon.es
+paypal|paypal.com
+netflix|netflix.com
+spotify|spotify.com
+aliexpress|aliexpress.com
+booking|booking.com
+wallapop|wallapop.com
+vinted|vinted.es
+binance|binance.com
+correos|correos.es
+agenciatributaria|agenciatributaria.gob.es
+santander|bancosantander.es
+bancosantander|bancosantander.es
+caixabank|caixabank.es
+sabadell|bancsabadell.com
+bancsabadell|bancsabadell.com
+unicaja|unicajabanco.es
+bankinter|bankinter.com
+kutxabank|kutxabank.es
+ibercaja|ibercaja.es
+openbank|openbank.es
+movistar|movistar.es
+vodafone|vodafone.es
+iberdrola|iberdrola.es
+endesa|endesa.com
+naturgy|naturgy.es
+mercadona|mercadona.es
+carrefour|carrefour.es
+elcorteingles|elcorteingles.es
+decathlon|decathlon.es

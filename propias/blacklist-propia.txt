@@ -1,0 +1,3 @@
+# Dominios peligrosos añadidos a mano (uno por línea).
+# Ejemplo de prueba, no existe en internet:
+escudobit-prueba-peligrosa.example
