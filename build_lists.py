@@ -24,6 +24,8 @@ SOURCES = [
     "https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-domains-online.txt",
     # Phishing de las últimas horas (OpenPhish, lista comunitaria)
     "https://openphish.com/feed.txt",
+    # Phishing y estafas activos, comprobados a menudo (PhishDestroy, licencia MIT)
+    "https://raw.githubusercontent.com/phishdestroy/destroylist/main/dns/active_domains.txt",
 ]
 
 # Plataformas donde cualquiera publica: nunca se bloquean enteras (igual que en la app).
@@ -67,6 +69,20 @@ def main() -> None:
         own = {h for h in map(host_of, extra.read_text(encoding="utf-8").splitlines()) if h}
         print(f"{len(own):>7} dominios  propias")
         domains |= own
+
+    # Nunca se bloquea una web oficial o popular de la lista blanca, aunque una lista la incluya por error.
+    protegidas = set()
+    seccion = ""
+    for linea in (HERE / "whitelist.txt").read_text(encoding="utf-8").splitlines():
+        linea = linea.strip()
+        if linea.startswith("[") and linea.endswith("]"):
+            seccion = linea.strip("[]").lower()
+        elif "|" in linea and seccion in ("official", "popular"):
+            protegidas.add(linea.split("|", 1)[0].strip().lower())
+    quitadas = {d for d in domains if d in protegidas or any(d.endswith("." + p) for p in protegidas)}
+    if quitadas:
+        print(f"{len(quitadas):>7} dominios oficiales quitados de la lista negra")
+        domains -= quitadas
 
     if len(domains) < 1000:
         raise SystemExit("Muy pocos dominios: no se publica para no dejar a las apps sin protección.")
