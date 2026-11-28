@@ -182,3 +182,212 @@ mercadona|mercadona.es
 carrefour|carrefour.es
 elcorteingles|elcorteingles.es
 decathlon|decathlon.es
+
+[popular]
+# Webs populares en España: cuentan como oficiales y se avisa de sus imitaciones (el-periodico.com, elperiodic0.com…).
+# Prensa nacional
+elpais.com|El País
+elmundo.es|El Mundo
+abc.es|ABC
+lavanguardia.com|La Vanguardia
+elperiodico.com|El Periódico
+20minutos.es|20minutos
+elconfidencial.com|El Confidencial
+eldiario.es|elDiario.es
+larazon.es|La Razón
+publico.es|Público
+elespanol.com|El Español
+okdiario.com|OKDIARIO
+libertaddigital.com|Libertad Digital
+huffingtonpost.es|El HuffPost
+europapress.es|Europa Press
+efe.com|Agencia EFE
+infolibre.es|infoLibre
+vozpopuli.com|Vozpópuli
+eleconomista.es|elEconomista
+expansion.com|Expansión
+cincodias.elpais.com|Cinco Días
+lainformacion.com|La Información
+newtral.es|Newtral
+maldita.es|Maldita.es
+xataka.com|Xataka
+# Deportes
+marca.com|Marca
+as.com|AS
+mundodeportivo.com|Mundo Deportivo
+sport.es|Sport
+relevo.com|Relevo
+# Prensa regional
+lavozdegalicia.es|La Voz de Galicia
+farodevigo.es|Faro de Vigo
+elcorreo.com|El Correo
+diariovasco.com|Diario Vasco
+deia.eus|Deia
+berria.eus|Berria
+naiz.eus|Naiz
+elnortedecastilla.es|El Norte de Castilla
+heraldo.es|Heraldo de Aragón
+lasprovincias.es|Las Provincias
+levante-emv.com|Levante-EMV
+informacion.es|Información
+laverdad.es|La Verdad
+ideal.es|Ideal
+diariodesevilla.es|Diario de Sevilla
+diariosur.es|Diario Sur
+lavozdigital.es|La Voz de Cádiz
+canarias7.es|Canarias7
+eldia.es|El Día
+diariodemallorca.es|Diario de Mallorca
+ultimahora.es|Última Hora
+elcomercio.es|El Comercio
+lne.es|La Nueva España
+eldiariomontanes.es|El Diario Montañés
+diariodenavarra.es|Diario de Navarra
+larioja.com|La Rioja
+hoy.es|Hoy
+elperiodicoextremadura.com|El Periódico Extremadura
+lacronicadesalamanca.com|La Crónica de Salamanca
+diariodeleon.es|Diario de León
+ara.cat|Ara
+elnacional.cat|El Nacional
+naciodigital.cat|Nació Digital
+vilaweb.cat|VilaWeb
+elpuntavui.cat|El Punt Avui
+segre.com|Segre
+# Televisión y radio
+rtve.es|RTVE
+antena3.com|Antena 3
+lasexta.com|laSexta
+telecinco.es|Telecinco
+cuatro.com|Cuatro
+mitele.es|Mitele
+atresplayer.com|Atresplayer
+cadenaser.com|Cadena SER
+cope.es|COPE
+ondacero.es|Onda Cero
+eitb.eus|EITB
+ccma.cat|3Cat
+crtvg.es|CRTVG
+canalsur.es|Canal Sur
+telemadrid.es|Telemadrid
+apuntmedia.es|À Punt
+# Tiendas
+amazon.es|Amazon
+elcorteingles.es|El Corte Inglés
+mediamarkt.es|MediaMarkt
+pccomponentes.com|PcComponentes
+carrefour.es|Carrefour
+mercadona.es|Mercadona
+lidl.es|Lidl
+aldi.es|Aldi
+dia.es|Dia
+eroski.es|Eroski
+alcampo.es|Alcampo
+consum.es|Consum
+aliexpress.com|AliExpress
+zalando.es|Zalando
+zara.com|Zara
+primark.com|Primark
+decathlon.es|Decathlon
+leroymerlin.es|Leroy Merlin
+ikea.com|IKEA
+fnac.es|Fnac
+worten.es|Worten
+shein.com|SHEIN
+temu.com|Temu
+ebay.es|eBay
+wallapop.com|Wallapop
+milanuncios.com|Milanuncios
+vinted.es|Vinted
+idealista.com|idealista
+fotocasa.es|Fotocasa
+glovoapp.com|Glovo
+justeat.es|Just Eat
+druni.es|Druni
+primor.eu|Primor
+mango.com|Mango
+# Viajes y transporte
+renfe.com|Renfe
+iberia.com|Iberia
+vueling.com|Vueling
+ryanair.com|Ryanair
+aireuropa.com|Air Europa
+alsa.es|ALSA
+booking.com|Booking
+airbnb.es|Airbnb
+edreams.es|eDreams
+rumbo.es|Rumbo
+logitravel.com|Logitravel
+blablacar.es|BlaBlaCar
+cabify.com|Cabify
+uber.com|Uber
+aena.es|Aena
+iryo.eu|Iryo
+ouigo.com|OUIGO
+# Envíos
+correos.es|Correos
+seur.com|SEUR
+mrw.es|MRW
+dhl.es|DHL
+gls-spain.es|GLS
+nacex.es|Nacex
+ups.com|UPS
+fedex.com|FedEx
+inpost.es|InPost
+# Luz, gas, agua y teléfono
+endesa.com|Endesa
+iberdrola.es|Iberdrola
+naturgy.es|Naturgy
+repsol.es|Repsol
+totalenergies.es|TotalEnergies
+holaluz.com|Holaluz
+movistar.es|Movistar
+vodafone.es|Vodafone
+orange.es|Orange
+yoigo.com|Yoigo
+masmovil.es|MásMóvil
+simyo.es|Simyo
+pepephone.com|Pepephone
+digimobil.es|Digi
+lowi.es|Lowi
+o2online.es|O2
+jazztel.com|Jazztel
+# Servicios de internet
+google.com|Google
+gmail.com|Gmail
+youtube.com|YouTube
+outlook.com|Outlook
+hotmail.com|Hotmail
+yahoo.es|Yahoo
+netflix.com|Netflix
+spotify.com|Spotify
+disneyplus.com|Disney+
+primevideo.com|Prime Video
+hbomax.com|HBO Max
+dazn.com|DAZN
+filmin.es|Filmin
+paypal.com|PayPal
+bizum.es|Bizum
+wikipedia.org|Wikipedia
+# Organismos y servicios públicos
+agenciatributaria.gob.es|Agencia Tributaria
+seg-social.es|Seguridad Social
+sepe.es|SEPE
+dgt.es|DGT
+boe.es|BOE
+lamoncloa.gob.es|La Moncloa
+policia.es|Policía Nacional
+guardiacivil.es|Guardia Civil
+incibe.es|INCIBE
+sanidad.gob.es|Ministerio de Sanidad
+mscbs.gob.es|Ministerio de Sanidad
+administracion.gob.es|Administración Pública
+clave.gob.es|Cl@ve
+aemet.es|AEMET
+ine.es|INE
+mapfre.es|Mapfre
+mutua.es|Mutua Madrileña
+lineadirecta.com|Línea Directa
+sanitas.es|Sanitas
+adeslas.es|Adeslas
+dkv.es|DKV
