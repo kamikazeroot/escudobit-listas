@@ -50,6 +50,89 @@ def host_of(line: str) -> str | None:
     return host if "." in host and len(host) <= 253 and host not in NEVER_BLOCK else None
 
 
+# ---------- Imitaciones con letras de otros alfabetos (solo para el filtro del servidor) ----------
+# La app ya las detecta sola (en los enlaces y en el escudo por VPN). Esta lista es para cuando filtra
+# el servidor (DNS privado y VPN de wifi pública): ahí no se puede descifrar el «xn--» en cada consulta,
+# así que se preparan de antemano las imitaciones de las webs que protegemos.
+
+# Letras que se ven iguales que las nuestras. Las de la primera posición son cirílicas: con ellas se
+# puede escribir la palabra entera en cirílico (lo que permiten la mayoría de los registros).
+PARECIDAS = {
+    "a": "а", "c": "сϲ", "d": "ԁ", "e": "е", "h": "һ", "i": "іι", "j": "ј", "k": "кκ", "l": "ӏ",
+    "o": "оοօ", "p": "рρ", "q": "ԛ", "s": "ѕ", "w": "ԝ", "x": "хχ", "y": "у",
+    "g": "ց", "n": "ո", "u": "սυ", "v": "ν",
+}
+CIRILICAS = set("асԁеһіјкӏорԛѕԝху")
+
+# Terminaciones donde se pueden registrar nombres en cirílico o griego (en .es no se puede).
+TERMINACIONES = ["com", "net", "org", "info", "biz", "online", "site", "top", "xyz", "shop", "store",
+                 "live", "club", "icu", "pro", "app", "eu"]
+
+# Terminaciones escritas en cirílico, griego o armenio (.рф, .срб, .ελ…): se bloquean enteras,
+# igual que hace la app con cualquier dirección en esos alfabetos.
+TERMINACIONES_OTRO_ALFABETO = [
+    "рф", "рус", "срб", "бг", "мкд", "укр", "қаз", "мон", "бел", "ею", "москва", "дети", "онлайн",
+    "сайт", "орг", "ком", "католик", "ελ", "ευ", "հայ",
+]
+
+
+def _a_idna(etiqueta: str) -> str | None:
+    try:
+        return etiqueta.encode("idna").decode("ascii")
+    except UnicodeError:
+        return None
+
+
+def variantes(palabra: str) -> set[str]:
+    """Imitaciones de una palabra: cambiando una letra, y toda en cirílico si se puede."""
+    salida: set[str] = set()
+    for i, letra in enumerate(palabra):
+        for otra in PARECIDAS.get(letra, ""):
+            salida.add(palabra[:i] + otra + palabra[i + 1:])
+    if all(not c.isalpha() or c in PARECIDAS for c in palabra):
+        entera = "".join(PARECIDAS[c][0] if c.isalpha() else c for c in palabra)
+        if any(c in CIRILICAS for c in entera):
+            salida.add(entera)
+    return salida
+
+
+def homografos(palabras: set[str]) -> set[str]:
+    dominios: set[str] = set()
+    for palabra in palabras:
+        if len(palabra) < 3 or not palabra.replace("-", "").isalnum() or not palabra.isascii():
+            continue
+        for v in variantes(palabra):
+            etiqueta = _a_idna(v)
+            if etiqueta and etiqueta.startswith("xn--"):
+                dominios.update(f"{etiqueta}.{t}" for t in TERMINACIONES)
+    for t in TERMINACIONES_OTRO_ALFABETO:
+        etiqueta = _a_idna(t)
+        if etiqueta:
+            dominios.add(etiqueta)
+    return dominios
+
+
+def palabras_protegidas() -> set[str]:
+    """Nombres de las webs oficiales y populares, y las palabras de marca de la lista blanca."""
+    palabras: set[str] = set()
+    seccion = ""
+    for linea in (HERE / "whitelist.txt").read_text(encoding="utf-8").splitlines():
+        linea = linea.strip()
+        if linea.startswith("[") and linea.endswith("]"):
+            seccion = linea.strip("[]").lower()
+            continue
+        if "|" not in linea or linea.startswith("#"):
+            continue
+        clave = linea.split("|", 1)[0].strip().lower()
+        if seccion in ("official", "popular"):
+            partes = [p for p in clave.split(".") if p not in ("gob", "com", "org", "net", "es")]
+            if partes:
+                palabras.add(partes[-1])
+        elif seccion in ("brands", "lookalike"):
+            palabras.add(clave)
+    return palabras
+
+
 def main() -> None:
     domains: set[str] = set()
     for url in SOURCES:
@@ -95,6 +178,17 @@ def main() -> None:
     )
     shutil.copyfile(HERE / "whitelist.txt", OUT / "whitelist.txt")
     print(f"{len(domains):>7} dominios publicados en {OUT}")
+
+    # Imitaciones con otros alfabetos: archivo aparte, porque lo usa solo el servidor (la app ya las detecta).
+    imitaciones = homografos(palabras_protegidas())
+    (OUT / "homografos.txt").write_text(
+        f"! TuEscudo · Imitaciones con letras de otros alfabetos · {stamp} · {len(imitaciones)} dominios\n"
+        "! Webs que copian el nombre de un banco, Correos, la DGT o una web popular con letras cirílicas,\n"
+        "! griegas o armenias que se ven iguales, y las terminaciones escritas en esos alfabetos.\n"
+        + "\n".join(f"||{d}^" for d in sorted(imitaciones)) + "\n",
+        encoding="utf-8",
+    )
+    print(f"{len(imitaciones):>7} imitaciones con otros alfabetos")
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ Junta cada 6 horas las listas públicas de webs maliciosas y la lista blanca de 
 |---|---|
 | `v1/blacklist.txt` | Lista negra: dominios de phishing y de virus (unos 18.000) |
 | `v1/whitelist.txt` | Lista blanca: webs oficiales, palabras de marca y marcas que se imitan |
+| `v1/homografos.txt` | Imitaciones con letras de otros alfabetos (cirílico, griego, armenio) de las webs de la lista blanca, y terminaciones como `.рф`. Solo la usa el filtro del servidor (AdGuard): la app ya las detecta sola |
 
 ## Fuentes
 
