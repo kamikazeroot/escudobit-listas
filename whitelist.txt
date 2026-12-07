@@ -33,6 +33,22 @@ openbank.es|Openbank
 bizum.es|Bizum
 amazon.es|Amazon
 amazon.com|Amazon
+amzn.eu|Amazon
+amzn.to|Amazon
+media-amazon.com|Amazon
+ssl-images-amazon.com|Amazon
+correosexpress.com|Correos Express
+cexpr.es|Correos Express
+pkup.fr|Pickup (puntos de recogida de SEUR)
+nacex.es|NACEX
+nacex.com|NACEX
+ontime.es|OnTime
+repsol.com|Repsol
+repsol.es|Repsol
+notino.es|Notino
+leroymerlin.es|Leroy Merlin
+gencat.cat|la Generalitat de Catalunya
+salutms.cat|el Hospital de Blanes (Salut MS)
 paypal.com|PayPal
 google.com|Google
 google.es|Google
@@ -42,7 +58,10 @@ netflix.com|Netflix
 whatsapp.com|WhatsApp
 movistar.es|Movistar
 vodafone.es|Vodafone
+vodafone.com|Vodafone
 orange.es|Orange
+orange.com|Orange
+movistar.com|Movistar
 iberdrola.es|Iberdrola
 endesa.com|Endesa
 naturgy.es|Naturgy

@@ -9,8 +9,13 @@ dominios españoles detectados) y publica dos archivos que descargan todas las a
 Lo ejecuta GitHub Actions cada 6 horas (ver .github/workflows/actualizar-listas.yml).
 También se puede ejecutar a mano:  python build_lists.py
 """
-import shutil
+import csv
+import io
+import re
+import time
+import urllib.parse
 import urllib.request
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -133,6 +138,163 @@ def palabras_protegidas() -> set[str]:
     return palabras
 
 
+# ---------- Webs oficiales automáticas (Wikidata + Tranco) ----------
+# Wikidata guarda la «web oficial» de empresas, bancos, ayuntamientos, organismos… de España.
+# Solo se aceptan las que además están en el millón de webs más visitadas del mundo (Tranco): así,
+# si alguien cambiara en Wikidata la web de un banco por una de estafa recién creada, no entraría.
+# Se rehace una vez por semana; si falla, se sigue usando la última buena (carpeta cache/).
+
+CACHE_OFICIALES = HERE / "cache" / "oficiales-auto.txt"
+DIAS_CACHE = 7
+UA = {"User-Agent": "TuEscudo-listas/1.0 (https://tuescudo.es)"}
+
+# Tipo de entidad en Wikidata → cómo se nombra ("{}" es el nombre de la entidad).
+CLASES = {
+    "Q4830453": "{}",   # empresa
+    "Q6881511": "{}",   # empresa (enterprise)
+    "Q783794": "{}",    # compañía
+    "Q891723": "{}",    # empresa cotizada
+    "Q22687": "{}",     # banco
+    "Q157963": "{}",    # caja de ahorros
+    "Q1145276": "{}",   # aseguradora
+    "Q2401749": "{}",   # operadora de telecomunicaciones
+    "Q1326624": "{}",   # eléctrica
+    "Q46970": "{}",     # aerolínea
+    "Q507619": "{}",    # cadena de tiendas
+    "Q18043413": "{}",  # cadena de supermercados
+    "Q327333": "{}",    # organismo público
+    "Q2074737": "el Ayuntamiento de {}",  # municipio de España
+    "Q3918": "{}",      # universidad
+    "Q16917": "{}",     # hospital
+    "Q11032": "{}",     # periódico
+}
+
+# Webs donde cualquiera tiene su página: la de una empresa ahí no hace oficial a toda la plataforma.
+PLATAFORMAS = NEVER_BLOCK | {
+    "facebook.com", "instagram.com", "twitter.com", "x.com", "youtube.com", "linkedin.com", "tiktok.com",
+    "wix.com", "jimdo.com", "jimdofree.com", "webnode.es", "webnode.com", "site123.me", "tumblr.com",
+    "google.es", "goo.gl", "wikipedia.org", "wikimedia.org", "archive.org", "mystrikingly.com",
+    "business.site", "eventbrite.es", "eventbrite.com", "medium.com", "substack.com", "tripadvisor.es",
+}
+
+# Terminaciones de dos partes (empresa.com.es → la web es «empresa.com.es»).
+DOBLES = {"com.es", "org.es", "nom.es", "gob.es", "edu.es", "co.uk", "org.uk", "com.ar", "com.mx", "com.br"}
+
+
+def registrable(host: str) -> str:
+    partes = host.split(".")
+    n = 3 if ".".join(partes[-2:]) in DOBLES else 2
+    return ".".join(partes[-n:])
+
+
+def _descargar(url: str, timeout: int = 120, cabeceras: dict | None = None) -> bytes:
+    req = urllib.request.Request(url, headers={**UA, **(cabeceras or {})})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def tranco() -> set[str]:
+    datos = _descargar("https://tranco-list.eu/top-1m.csv.zip", timeout=180)
+    with zipfile.ZipFile(io.BytesIO(datos)) as z:
+        texto = z.read(z.namelist()[0]).decode("utf-8", "replace")
+    return {linea.split(",", 1)[1].strip().lower() for linea in texto.splitlines() if "," in linea}
+
+
+def wikidata(clase: str) -> list[tuple[str, str]]:
+    consulta = (
+        f"SELECT ?web ?itemLabel WHERE {{ ?item wdt:P31 wd:{clase} ; wdt:P17 wd:Q29 ; wdt:P856 ?web . "
+        'SERVICE wikibase:label { bd:serviceParam wikibase:language "es,ca,gl,eu,en". } }'
+    )
+    url = "https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": consulta})
+    for intento in range(3):  # Wikidata a veces da un error pasajero (502)
+        try:
+            datos = _descargar(url, cabeceras={"Accept": "text/csv"})
+            break
+        except Exception:
+            if intento == 2:
+                raise
+            time.sleep(20 * (intento + 1))
+    filas = csv.reader(io.StringIO(datos.decode("utf-8")))
+    next(filas, None)
+    return [(f[0], f[1]) for f in filas if len(f) >= 2]
+
+
+# Administraciones que alojan las webs de sus organismos y ayuntamientos («risco.dip-badajoz.es»).
+PADRES_PUBLICOS = {
+    "gob.es", "gencat.cat", "gva.es", "juntadeandalucia.es", "xunta.gal", "xunta.es", "euskadi.eus",
+    "jccm.es", "castillalamancha.es", "jcyl.es", "aragon.es", "navarra.es", "madrid.org", "carm.es",
+    "juntaex.es", "asturias.es", "cantabria.es", "larioja.org", "gobiernodecanarias.org", "caib.es",
+    "dip-badajoz.es", "ayuntamientosdevalladolid.es", "burgos.es", "diba.cat", "dival.es",
+}
+
+
+def generar_oficiales() -> dict[str, str]:
+    populares = tranco()
+    if len(populares) < 500_000:
+        raise RuntimeError(f"Tranco incompleto: {len(populares)}")
+    candidatas: dict[str, str] = {}
+    for clase, formato in CLASES.items():
+        try:
+            filas = wikidata(clase)
+        except Exception as exc:  # una consulta lenta no tira las demás
+            print(f"   FALLO  Wikidata {clase}: {exc}")
+            continue
+        for web, nombre in filas:
+            host = (urllib.parse.urlsplit(web).hostname or "").lower().removeprefix("www.").rstrip(".")
+            nombre = " ".join(nombre.replace("|", " ").split())[:60]
+            if not host or "." not in host or not host.isascii() or not nombre:
+                continue
+            if re.fullmatch(r"Q\d+", nombre):  # sin nombre en ningún idioma
+                continue
+            base = registrable(host)
+            if base in PLATAFORMAS or host in PLATAFORMAS or base not in populares:
+                continue
+            nombre = formato.format(nombre)
+            # Varias entidades con la misma web (la empresa y sus filiales): el nombre más corto es la marca.
+            if host not in candidatas or len(nombre) < len(candidatas[host]):
+                candidatas[host] = nombre
+        print(f"{len(candidatas):>7} webs candidatas tras Wikidata {clase} ({len(filas)} entidades)")
+        time.sleep(2)  # sin agobiar a Wikidata
+
+    # Una web que cuelga de otra («pueblo.alojamiento-gratis.com») solo vale si la principal es oficial o
+    # de una Administración: las de alojamientos gratuitos se abandonan y las puede coger cualquiera.
+    principales = {h for h in candidatas if h == registrable(h)}
+    oficiales = {
+        h: n for h, n in candidatas.items()
+        if h == registrable(h) or registrable(h) in principales or registrable(h) in PADRES_PUBLICOS
+    }
+    print(f"{len(candidatas) - len(oficiales):>7} descartadas por colgar de un alojamiento ajeno")
+    if len(oficiales) < 300:
+        raise RuntimeError(f"Muy pocas webs oficiales: {len(oficiales)}")
+    return oficiales
+
+
+def oficiales_automaticas() -> dict[str, str]:
+    """Las webs oficiales de la última semana; si toca rehacerlas y falla, las de la vez anterior."""
+    def leer() -> tuple[float, dict[str, str]]:
+        if not CACHE_OFICIALES.exists():
+            return 0.0, {}
+        lineas = CACHE_OFICIALES.read_text(encoding="utf-8").splitlines()
+        fecha = next((float(l.split(":", 1)[1]) for l in lineas if l.startswith("# generado:")), 0.0)
+        return fecha, dict(l.split("|", 1) for l in lineas if "|" in l and not l.startswith("#"))
+
+    fecha, anteriores = leer()
+    if (time.time() - fecha) / 86400 < DIAS_CACHE:
+        return anteriores
+    try:
+        nuevas = generar_oficiales()
+    except Exception as exc:
+        print(f"   FALLO  webs oficiales automáticas: {exc} (se usan las anteriores)")
+        return anteriores
+    CACHE_OFICIALES.parent.mkdir(parents=True, exist_ok=True)
+    CACHE_OFICIALES.write_text(
+        f"# Webs oficiales automáticas (Wikidata + Tranco)\n# generado:{time.time():.0f}\n"
+        + "\n".join(f"{k}|{v}" for k, v in sorted(nuevas.items())) + "\n",
+        encoding="utf-8",
+    )
+    return nuevas
+
+
 def main() -> None:
     domains: set[str] = set()
     for url in SOURCES:
@@ -176,8 +338,22 @@ def main() -> None:
         f"# EscudoBit · Lista negra · {stamp} · {len(domains)} dominios\n" + "\n".join(sorted(domains)) + "\n",
         encoding="utf-8",
     )
-    shutil.copyfile(HERE / "whitelist.txt", OUT / "whitelist.txt")
     print(f"{len(domains):>7} dominios publicados en {OUT}")
+
+    # Lista blanca: la de a mano y, detrás, las webs oficiales automáticas que no estén ya ni en la
+    # lista negra (si una web oficial está ahí, puede haber sido atacada: no se pone en verde).
+    manual = (HERE / "whitelist.txt").read_text(encoding="utf-8")
+    auto = {
+        k: v for k, v in oficiales_automaticas().items()
+        if k not in protegidas and not any(k.endswith("." + p) for p in protegidas)
+        and k not in domains and registrable(k) not in domains
+    }
+    (OUT / "whitelist.txt").write_text(
+        manual.rstrip("\n") + f"\n\n[official]\n# Automáticas (Wikidata + Tranco) · {stamp} · {len(auto)} webs\n"
+        + "\n".join(f"{k}|{v}" for k, v in sorted(auto.items())) + "\n",
+        encoding="utf-8",
+    )
+    print(f"{len(auto):>7} webs oficiales automáticas en la lista blanca")
 
     # Imitaciones con otros alfabetos: archivo aparte, porque lo usa solo el servidor (la app ya las detecta).
     imitaciones = homografos(palabras_protegidas())
