@@ -38,4 +38,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
-      - uses: actions/deploy-pages@v4
+      # A veces GitHub aún no ve el paquete recién subido: se espera un minuto y se prueba otra vez.
+      - name: Publicar
+        id: publicar
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Esperar antes de reintentar
+        if: steps.publicar.outcome == 'failure'
+        run: sleep 60
+      - name: Publicar (segundo intento)
+        if: steps.publicar.outcome == 'failure'
+        uses: actions/deploy-pages@v4
