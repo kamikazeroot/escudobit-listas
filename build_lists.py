@@ -334,7 +334,16 @@ def _brechas_ransomware() -> list[dict]:
     """Víctimas españolas publicadas por grupos de ransomware (ransomware.live, uso no comercial citando la fuente)."""
     import json
     try:
-        texto = _descargar("https://api.ransomware.live/v2/countryvictims/ES", timeout=90).decode("utf-8", "replace")
+        texto = None
+        for intento in range(2):  # a veces tarda demasiado; solo admite una consulta por minuto
+            try:
+                texto = _descargar("https://api.ransomware.live/v2/countryvictims/ES", timeout=120).decode("utf-8", "replace")
+                break
+            except Exception as exc:
+                if intento == 1:
+                    raise
+                print(f"   ransomware.live no responde ({exc}): se prueba otra vez en 65 s")
+                time.sleep(65)
         victimas = json.loads(texto)
         if not isinstance(victimas, list) or not victimas:
             raise ValueError("respuesta vacía")
