@@ -5,6 +5,7 @@ dominios españoles detectados) y publica dos archivos que descargan todas las a
 
     public/v1/blacklist.txt   lista negra (un dominio por línea)
     public/v1/whitelist.txt   lista blanca (webs oficiales, marcas)
+    public/v1/brechas.json    empresas españolas con brechas recientes (la app las compara con su libreta)
 
 Lo ejecuta GitHub Actions cada 6 horas (ver .github/workflows/actualizar-listas.yml).
 También se puede ejecutar a mano:  python build_lists.py
@@ -294,6 +295,103 @@ def oficiales_automaticas() -> dict[str, str]:
     )
     return nuevas
 
+# ---------- Brechas recientes de empresas ----------
+
+BRECHAS_DIAS = 180
+CACHE_RANSOMWARE = HERE / "cache" / "ransomware-es.json"
+
+
+def _brechas_propias() -> list[dict]:
+    """Las revisadas a mano en propias/brechas.txt."""
+    fichero = HERE / "propias" / "brechas.txt"
+    salida = []
+    if not fichero.exists():
+        return salida
+    for linea in fichero.read_text(encoding="utf-8").splitlines():
+        linea = linea.strip()
+        if not linea or linea.startswith("#"):
+            continue
+        partes = (linea.split("|") + [""] * 7)[:7]
+        fecha, nombre, dominios, datos, clave, fuente, resumen = (p.strip() for p in partes)
+        doms = [d.strip().lower() for d in dominios.split(",") if d.strip()]
+        if not fecha or not nombre or not doms:
+            continue
+        salida.append({
+            "id": f"m-{doms[0]}-{fecha}",
+            "name": nombre,
+            "domains": doms,
+            "date": fecha,
+            "data": [d.strip() for d in datos.split(",") if d.strip()],
+            "password": clave.lower() == "si",
+            "source": fuente,
+            "summary": resumen,
+            "kind": "manual",
+        })
+    return salida
+
+
+def _brechas_ransomware() -> list[dict]:
+    """Víctimas españolas publicadas por grupos de ransomware (ransomware.live, uso no comercial citando la fuente)."""
+    import json
+    try:
+        texto = _descargar("https://api.ransomware.live/v2/countryvictims/ES", timeout=90).decode("utf-8", "replace")
+        victimas = json.loads(texto)
+        if not isinstance(victimas, list) or not victimas:
+            raise ValueError("respuesta vacía")
+        CACHE_RANSOMWARE.parent.mkdir(parents=True, exist_ok=True)
+        CACHE_RANSOMWARE.write_text(texto, encoding="utf-8")
+    except Exception as exc:  # caída o límite de consultas: se usa la última copia
+        print(f"   FALLO  ransomware.live: {exc}")
+        if not CACHE_RANSOMWARE.exists():
+            return []
+        victimas = json.loads(CACHE_RANSOMWARE.read_text(encoding="utf-8"))
+    salida = []
+    for v in victimas:
+        web = (v.get("website") or "").strip().lower()
+        web = re.sub(r"^https?://", "", web).split("/")[0].removeprefix("www.").strip(".")
+        if not web or web == "none" or "." not in web or " " in web:
+            continue
+        fecha = (v.get("discovered") or v.get("published") or "")[:10]
+        if not re.match(r"\d{4}-\d{2}-\d{2}$", fecha):
+            continue
+        nombre = (v.get("post_title") or web).strip()
+        if nombre.lower().startswith("unknown"):
+            continue
+        salida.append({
+            "id": f"r-{registrable(web)}-{fecha}",
+            "name": nombre[:60],
+            "domains": [registrable(web)],
+            "date": fecha,
+            "data": [],
+            "password": False,
+            "source": "https://www.ransomware.live/",
+            "summary": "",
+            "kind": "ransomware",
+        })
+    return salida
+
+
+def generar_brechas() -> None:
+    import json
+    from datetime import timedelta
+    limite = (datetime.now(timezone.utc) - timedelta(days=BRECHAS_DIAS)).strftime("%Y-%m-%d")
+    propias = [b for b in _brechas_propias() if b["date"] >= limite]
+    vistos = {d for b in propias for d in b["domains"]}
+    automaticas = [b for b in _brechas_ransomware()
+                   if b["date"] >= limite and not any(d in vistos for d in b["domains"])]
+    # Si la misma web sale varias veces, se queda la más reciente.
+    unicas: dict[str, dict] = {}
+    for b in sorted(automaticas, key=lambda b: b["date"]):
+        unicas[b["domains"][0]] = b
+    todas = sorted(propias + list(unicas.values()), key=lambda b: b["date"], reverse=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "brechas.json").write_text(json.dumps({
+        "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+        "sources": ["Revisión manual (medios y avisos oficiales)", "ransomware.live"],
+        "breaches": todas,
+    }, ensure_ascii=False, indent=0), encoding="utf-8")
+    print(f"{len(todas):>7} brechas recientes ({len(propias)} revisadas a mano)")
+
 
 def main() -> None:
     domains: set[str] = set()
@@ -365,6 +463,12 @@ def main() -> None:
         encoding="utf-8",
     )
     print(f"{len(imitaciones):>7} imitaciones con otros alfabetos")
+
+    # Brechas de empresas: si falla, no se para lo demás.
+    try:
+        generar_brechas()
+    except Exception as exc:
+        print(f"   FALLO  brechas: {exc}")
 
 
 if __name__ == "__main__":

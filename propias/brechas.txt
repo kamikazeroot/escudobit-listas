@@ -1,0 +1,11 @@
+# TuEscudo · Brechas de empresas revisadas a mano (las que no salen en ransomware.live).
+# La app solo avisa a quien tiene guardada en su libreta una cuenta de esa empresa.
+#
+# Formato:  fecha|nombre|dominios (coma)|datos filtrados (coma)|¿contraseñas? si/no|fuente (url)|resumen
+# Datos: email, name, phone, physical address, government issued, credit card, bank account,
+#        date of birth, username, password  (los mismos nombres que usa XposedOrNot)
+# Solo hechos confirmados por la empresa o por medios fiables. Se publican las de los últimos 180 días.
+
+2026-12-12|SEUR|seur.com,seur.es|name,physical address,phone,email|no|https://www.escudodigital.com/ciberseguridad/seur-brecha-datos-ciberataque.html|Acceso a SEUR Pro: datos de contacto y de envíos. Cuidado con avisos falsos de entregas.
+2026-11-18|LaLiga|laliga.com,laliga.es|email,username,name,phone|no|https://www.moncloa.com/2026/12/17/datos-personales-laliga-3488185/|Acceso a la base de datos de aficionados. LaLiga nunca pide contraseñas, códigos ni pagos por este incidente.
+2026-12-18|Ibercaja|ibercaja.es|||https://www.ransomware.live/|Un grupo de ransomware afirma haber robado documentos del banco. Desconfía de mensajes que digan venir de Ibercaja.
