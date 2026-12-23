@@ -1,0 +1,29 @@
+# Comprueba desde fuera que el DNS privado de TuEscudo responde. Si falla, GitHub avisa por correo.
+name: Vigilar DNS
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      servidor:
+        description: "Otro servidor (solo para probar que el aviso funciona)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vigilar-dns
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preguntar al DNS
+        env:
+          SERVIDOR: ${{ inputs.servidor }}
+        run: python3 vigilar_dns.py
